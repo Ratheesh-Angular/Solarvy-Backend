@@ -668,15 +668,16 @@ function loadFactorFractionFromPct(loadFactorPct) {
 }
 
 /**
- * Custom_Equipment!C is used raw in Watts×Load_Factor×Qty×Hours/1000 (no ÷100).
- * Write the same 0–100 number the UI shows.
+ * UI loadFactorPct 0–100 → Custom_Equipment!C fraction (0–1).
+ * Excel Daily_kWh = Watts×Load_Factor×Qty×Hours/1000 expects 0–1 (e.g. 1 = 100%).
+ * Empty stays 0 (unlike appliance helper which defaults empty to 1).
  */
 function customLoadFactorFromPct(loadFactorPct) {
   if (loadFactorPct === null || loadFactorPct === undefined || loadFactorPct === "") {
     return 0;
   }
   const n = Number(loadFactorPct);
-  return Number.isFinite(n) ? n : 0;
+  return Number.isFinite(n) ? n / 100 : 0;
 }
 
 /** Write assessment formData into a workbook copy. */
@@ -1911,8 +1912,8 @@ function expectedMonthlyUsage(formData) {
       const qty = Number(row.qty) || 0;
       const hours = Number(row.hours) || 0;
       const power = Number(row.power) || 0;
-      // Custom_Equipment Load_Factor is 0–100 (same as UI), not a 0–1 fraction.
-      const loadFactor = Number(row.loadFactorPct) || 0;
+      // Custom_Equipment Excel Load_Factor is 0–1; UI stores percent.
+      const loadFactor = (Number(row.loadFactorPct) || 0) / 100;
       return sum + (qty * hours * power * loadFactor) / 1000;
     }, 0);
     return daily * 30;
